@@ -20,3 +20,6 @@ break-inside:avoid}
 @media print{a{text-decoration:none}}
 @media screen{body{padding:14px}}
 @media screen and (max-width:700px){main{columns:1}h1{font-size:32pt}.bar{font-size:8pt}}
+.idioms{margin-top:4mm;break-inside:avoid}.pair{display:grid;grid-template-columns:1fr 1fr;gap:7mm}
+.src{font-size:9pt}
+@media screen and (max-width:700px){.pair{grid-template-columns:1fr}}

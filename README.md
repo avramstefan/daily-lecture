@@ -33,7 +33,8 @@ It then runs daily at 06:17 Bucharest time (GitHub may start it late). Change th
 
 Open `sources.toml` on github.com (works on a phone), press the pencil, add or delete a
 line, and commit. "Check sources" then runs by itself and shows whether each one works.
-Topics, story counts, language and the paper's name are in `settings.toml`.
+Topics, story counts, what you want from each topic, story length, language and the paper's name
+are in `settings.toml`. The idioms printed at the end are in `idioms.toml`.
 
 ## Labels
 

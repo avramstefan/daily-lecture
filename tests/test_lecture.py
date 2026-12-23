@@ -88,3 +88,24 @@ def test_email_has_pdf(tmp_path):
 
 def test_shipped_config_is_valid():
     assert L.load_config()["sources"]
+
+
+def test_picks_respect_quota_and_ignore_bad_ids():
+    items = [item(n) for n in range(4)]
+    got = L.parse_picks('{"ids": [99, "1", 3, 3, 0, 2]}', items, CFG)
+    assert [i.title for i in got] == ["Title 3", "Title 0"]
+
+
+def test_choosing_sees_less_text_than_writing():
+    cfg = CFG | {"description_words": "90-120", "why_words": "50-70"}
+    items = [item(teaser="a" * 250 + "TAIL")]
+    assert "TAIL" not in L.pick_prompt(items, cfg) and "TAIL" in L.write_prompt(items, cfg)
+
+
+def test_idioms_rotate_and_are_printed():
+    idioms = L.load_config()["idioms"]
+    first = L.todays_idioms(idioms, datetime(2026, 12, 23).date())
+    second = L.todays_idioms(idioms, datetime(2026, 12, 24).date())
+    assert len(first) == 2 and not {i["phrase"] for i in first} & {i["phrase"] for i in second}
+    page = L.to_html([L.Story(item(), "s", "d", "w")], CFG, datetime(2026, 12, 23), idioms=first)
+    assert "Source: " in page and first[0]["url"] in page
