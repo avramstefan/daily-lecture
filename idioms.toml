@@ -1,4 +1,4 @@
-# Two of these are printed at the end of each paper, in turn. Add or remove lines freely.
+# Backup list: used in turn when data/idiom_pool.json is missing or cannot be used.
 # Checked against Wiktionary, December 2026.
 
 idioms = [

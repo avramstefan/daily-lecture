@@ -34,7 +34,8 @@ It then runs daily at 06:17 Bucharest time (GitHub may start it late). Change th
 Open `sources.toml` on github.com (works on a phone), press the pencil, add or delete a
 line, and commit. "Check sources" then runs by itself and shows whether each one works.
 Topics, story counts, what you want from each topic, story length, language and the paper's name
-are in `settings.toml`. The idioms printed at the end are in `idioms.toml`.
+are in `settings.toml`. The two idioms at the end are drawn from `data/idiom_pool.json`
+(Wiktionary, CC BY-SA 4.0; rebuild with `python build_idioms.py`), with `idioms.toml` as backup.
 
 ## Labels
 

@@ -109,3 +109,21 @@ def test_idioms_rotate_and_are_printed():
     assert len(first) == 2 and not {i["phrase"] for i in first} & {i["phrase"] for i in second}
     page = L.to_html([L.Story(item(), "s", "d", "w")], CFG, datetime(2026, 12, 23), idioms=first)
     assert "Source: " in page and first[0]["url"] in page
+
+
+def test_drawn_idioms_are_new_and_keep_their_own_links():
+    pool = [{"phrase": p} for p in ("red herring", "sea change", "cold feet")]
+    drawn = L.draw_idioms(pool, {"sea change"})
+    assert sorted(e["phrase"] for e in drawn) == ["cold feet", "red herring"]
+    rows = [{"id": i, "meaning": "m", "origin": "o.", "example": "x", "url": "https://fake"} for i in range(2)]
+    got = L.parse_idioms(json.dumps({"idioms": rows}), drawn, CFG)
+    assert got[0]["phrase"] == drawn[0]["phrase"] and "wiktionary.org/wiki/" in got[0]["url"]
+
+
+def test_idiom_builder_filters_and_counts_translations():
+    import build_idioms as B
+    text = ("==English==\n===Etymology===\nFrom the smoked fish once said to throw hounds off a trail.\n"
+            "===Noun===\n# A false clue.\n* {{t+|fr|x}}\n* {{t|de|y}}\n==French==\n* {{t|ro|z}}\n")
+    assert B.entry("red herring", text)["translations"] == 2
+    assert B.entry("herring", text) is None
+    assert B.entry("red herring", text.replace("# A", "# {{lb|en|vulgar}} A")) is None
