@@ -1,0 +1,22 @@
+@page{size:A4;margin:11mm 12mm 12mm;background:#f1e7cf}
+html{background:#f1e7cf;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:10.2pt/1.34 'Old Standard',Georgia,serif;color:#211a12;margin:0 auto;max-width:186mm}
+header{text-align:center}
+h1{font:700 45pt/1 'Masthead','Old Standard',serif;margin:0 0 3mm}
+.bar{display:flex;justify-content:space-between;border-top:3px double;border-bottom:1px solid;
+padding:1.2mm 1mm;font-size:9.5pt;text-transform:uppercase;letter-spacing:.05em}
+main{columns:3;column-gap:7mm;column-rule:.6px solid #6d5f49;margin-top:4mm;text-align:justify;
+hyphens:auto}
+h2{font-size:11pt;text-align:center;text-transform:uppercase;letter-spacing:.16em;
+border-top:2px solid;border-bottom:.6px solid;padding:.8mm 0;margin:0 0 2.5mm;break-after:avoid}
+article{margin:0 0 3mm}article:has(+article){border-bottom:.6px solid #6d5f49;padding-bottom:1mm}
+h3{font-size:14pt;line-height:1.14;text-align:center;margin:0 0 1.2mm;hyphens:none;
+break-after:avoid;break-inside:avoid}
+.by{font-style:italic;font-size:9.5pt;line-height:1.25;text-align:center;margin:0 0 1.5mm;
+break-after:avoid;break-inside:avoid;hyphens:none}
+p{margin:0 0 1.6mm;orphans:3;widows:3}a{color:inherit}
+footer{border-top:3px double;margin-top:3mm;padding-top:1.5mm;font-size:9pt;font-style:italic;
+break-inside:avoid}
+@media print{a{text-decoration:none}}
+@media screen{body{padding:14px}}
+@media screen and (max-width:700px){main{columns:1}h1{font-size:32pt}.bar{font-size:8pt}}

@@ -1,0 +1,90 @@
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[1]))
+import lecture as L
+
+NOW = 1_800_000_000
+CFG = {"title": "The Paper", "place": "Bucharest", "language": "English", "max_per_source": 2, "hours": 36,
+       "topics": {"Politics": {"stories": 4}, "Technology": {"stories": 2}, "Literature": {"stories": 1, "hours": 168}}}
+
+
+def item(n=1, topic="Technology", age_h=1, source="Src", teaser="x" * 60):
+    return L.Item(f"Title {n}", teaser, f"https://e.com/{n}", source, topic, NOW - age_h * 3600)
+
+
+def test_parse_feed_strips_html_and_bad_links():
+    rss = """<rss version="2.0"><channel>
+    <item><title>A &amp;amp; B</title><link>https://e.com/a</link>
+    <description>&lt;p&gt;Hello &lt;b&gt;world&lt;/b&gt;&lt;/p&gt;</description>
+    <pubDate>Wed, 23 Dec 2026 10:00:00 GMT</pubDate></item>
+    <item><title>Bad</title><link>javascript:alert(1)</link></item></channel></rss>"""
+    [it] = L.parse_feed(rss.encode(), {"name": "S", "topic": "Technology"})
+    assert (it.title, it.teaser, it.published) == ("A & B", "Hello world", 1798020000)
+
+
+def test_shortlist_filters():
+    items = [item(1), item(1), item(2, age_h=50), item(3, "Literature", 50),
+             item(4, teaser="thin"), item(5), item(6, age_h=2, source="Other")]
+    got = L.shortlist(items, CFG, {"https://e.com/5": NOW}, NOW)
+    assert [i.title for i in got] == ["Title 1", "Title 6", "Title 3"]
+
+
+def test_shortlist_caps_each_source():
+    assert len(L.shortlist([item(n) for n in range(5)], CFG, {}, NOW)) == 2
+
+
+def test_reply_uses_real_sources_and_respects_quota():
+    items = [item(n) for n in range(4)]
+    row = lambda i: {"id": i, "subject": "s", "description": "d", "why": "w", "source": "Fake"}
+    text = "```json\n" + json.dumps({"stories": [row(i) for i in (99, 0, 0, 1, 2)]}) + "\n```"
+    got = L.parse_reply(text, items, CFG)
+    assert [s.item.link for s in got] == ["https://e.com/0", "https://e.com/1"]
+    assert got[0].item.source == "Src"
+
+
+def test_empty_reply_is_an_error():
+    with pytest.raises(ValueError):
+        L.parse_reply('{"stories": []}', [item()], CFG)
+
+
+def test_lean_only_on_political_opinion():
+    items = [item(1, "Politics"), item(2, "Politics"), item(3), item(4, "Politics")]
+    items[0].lean = "Center"
+    kinds = ["Opinion", "News", "Opinion", "Opinion"]
+    leans = ["Right", "Left", "Left", "Evil"]
+    rows = [{"id": i, "subject": "s", "description": "d", "why": "w", "kind": k, "lean": l}
+            for i, (k, l) in enumerate(zip(kinds, leans))]
+    got = L.parse_reply(json.dumps({"stories": rows}), items, CFG)
+    assert [s.labels for s in got] == ["Opinion, Piece: Right, Outlet: Center",
+                                       "News, Outlet: Unrated", "Opinion",
+                                       "Opinion, Outlet: Unrated"]
+
+
+def test_page_format_and_escaping():
+    s = L.Story(item(), "Chips <b>", "Desc", "Because", "News")
+    page = L.to_html([s], CFG, datetime(2026, 12, 23), ["Lost <i>"])
+    assert "1. Chips &lt;b&gt;" in page and "Why does it matter?" in page
+    assert "Src</a> &ndash; Technology &ndash; News" in page and "Lost &lt;i&gt;" in page
+
+
+def test_feed_is_found_from_a_homepage():
+    tag = '<link href="/feed.xml" type="application/rss+xml" rel="alternate">'
+    assert L.find_feed(f"<head>{tag}</head>", "https://e.com/blog/") == "https://e.com/feed.xml"
+
+
+def test_email_has_pdf(tmp_path):
+    pdf = tmp_path / "a.pdf"
+    pdf.write_bytes(b"%PDF-")
+    s = L.Story(item(), "Subject", "d", "w")
+    msg = L.build_email([s], CFG, datetime(2026, 12, 23), pdf, "a@e.com", "b@e.com")
+    assert [a.get_filename() for a in msg.iter_attachments()] == ["a.pdf"]
+    assert msg["To"] == "b@e.com"
+
+
+def test_shipped_config_is_valid():
+    assert L.load_config()["sources"]

@@ -1,0 +1,44 @@
+# ADD a source: copy a line, change it, save. REMOVE one: delete its line.
+# url can be a feed or just the site's address; the feed is then found for you.
+# Substack: use https://NAME.substack.com/feed
+# topic must be one of the topics in settings.toml.
+# lean is optional: the outlet's political rating, shown in Politics only.
+#   Use: Far left, Left, Lean left, Center, Lean right, Right, Far right
+#   The ratings below are from AllSides (allsides.com), December 2026.
+
+sources = [
+  { topic = "Technology", name = "Ars Technica", url = "https://feeds.arstechnica.com/arstechnica/index" },
+  { topic = "Technology", name = "MIT Technology Review", url = "https://www.technologyreview.com/feed/" },
+  { topic = "Technology", name = "The Verge", url = "https://www.theverge.com/rss/index.xml" },
+  { topic = "Technology", name = "One Useful Thing", url = "https://www.oneusefulthing.org/feed" },
+  { topic = "Technology", name = "Import AI", url = "https://importai.substack.com/feed" },
+
+  { topic = "Programming", name = "The Pragmatic Engineer", url = "https://newsletter.pragmaticengineer.com/feed" },
+  { topic = "Programming", name = "ByteByteGo", url = "https://blog.bytebytego.com/feed" },
+  { topic = "Programming", name = "Latent Space", url = "https://www.latent.space/feed" },
+  { topic = "Programming", name = "Software Design: Tidy First?", url = "https://tidyfirst.substack.com/feed" },
+
+  { topic = "Science", name = "Quanta Magazine", url = "https://www.quantamagazine.org/feed/" },
+  { topic = "Science", name = "Nature", url = "https://www.nature.com/nature.rss" },
+  { topic = "Science", name = "Science News", url = "https://www.sciencenews.org/feed" },
+  { topic = "Science", name = "Phys.org", url = "https://phys.org/rss-feed/" },
+  { topic = "Science", name = "Experimental History", url = "https://www.experimental-history.com/feed" },
+
+  { topic = "Literature", name = "Literary Hub", url = "https://lithub.com/feed/" },
+  { topic = "Literature", name = "The Guardian Books", url = "https://www.theguardian.com/books/rss" },
+  { topic = "Literature", name = "The Paris Review", url = "https://www.theparisreview.org/blog/feed/" },
+  { topic = "Literature", name = "The Marginalian", url = "https://www.themarginalian.org/feed/" },
+
+  { topic = "Economy", name = "Financial Times", url = "https://www.ft.com/global-economy?format=rss" },
+  { topic = "Economy", name = "The Economist", url = "https://www.economist.com/finance-and-economics/rss.xml" },
+  { topic = "Economy", name = "Marginal Revolution", url = "https://marginalrevolution.com/feed" },
+  { topic = "Economy", name = "Ziarul Financiar", url = "https://www.zf.ro/rss" },
+  { topic = "Economy", name = "Construction Physics", url = "https://www.construction-physics.com/feed" },
+
+  { topic = "Politics", name = "The Guardian", lean = "Left", url = "https://www.theguardian.com/world/rss" },
+  { topic = "Politics", name = "BBC News", lean = "Center", url = "https://feeds.bbci.co.uk/news/world/rss.xml" },
+  { topic = "Politics", name = "The Dispatch", lean = "Lean right", url = "https://thedispatch.com/feed/" },
+  { topic = "Politics", name = "National Review", lean = "Lean right", url = "https://www.nationalreview.com/feed/" },
+  { topic = "Politics", name = "Politico Europe", url = "https://www.politico.eu/feed/" },
+  { topic = "Politics", name = "HotNews", url = "https://hotnews.ro/feed" },
+]

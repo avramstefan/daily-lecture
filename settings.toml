@@ -1,0 +1,25 @@
+title = "The Daily Lecture"
+place = "Bucharest"
+timezone = "Europe/Bucharest"
+language = "English"
+model = "claude-sonnet-5-6"
+max_per_source = 5      # headlines considered from each source
+hours = 36              # how far back to look
+
+# Topics in printing order. 12 stories is about 2 pages, 18 about 3.
+[topics.Politics]
+stories = 3
+[topics.Economy]
+stories = 2
+hours = 72
+[topics.Technology]
+stories = 2
+[topics.Programming]
+stories = 1
+hours = 168
+[topics.Science]
+stories = 2
+hours = 72
+[topics.Literature]
+stories = 2
+hours = 168

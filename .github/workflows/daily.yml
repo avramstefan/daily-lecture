@@ -1,0 +1,36 @@
+name: Daily paper
+on:
+  schedule:
+    - cron: "17 6 * * *"          # every day at 06:17
+      timezone: "Europe/Bucharest"
+  workflow_dispatch:              # adds a "Run workflow" button
+permissions:
+  contents: write                 # to save data/seen.json
+concurrency: daily-paper
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Make and send the paper
+        run: python lecture.py --email
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+      - name: Remember which stories were used
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/seen.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update used stories"
+          git pull --rebase
+          git push
