@@ -327,7 +327,7 @@ def draw_idioms(pool, used, count=2):
 def parse_idioms(text, entries, cfg):
     """Attach the model's wording to the drawn entries; phrase and link are never model-made."""
     rows = {r["id"]: r for r in read_json(text)["idioms"]}
-    return [{"phrase": e["phrase"], "meaning": rows[i]["meaning"], "origin": rows[i]["origin"].rstrip("."),
+    return [{"phrase": e["phrase"], "meaning": rows[i]["meaning"].rstrip("."), "origin": rows[i]["origin"].rstrip("."),
              "example": rows[i]["example"],
              "url": "https://en.wiktionary.org/wiki/" + quote(e["phrase"].replace(" ", "_"))}
             for i, e in enumerate(entries)]
