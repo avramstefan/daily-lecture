@@ -1,7 +1,7 @@
 name: Check sources
 on:
   push:
-    paths: [sources.toml, settings.toml]
+    paths: [sources.toml, settings.toml, lecture.py, .github/workflows/check.yml]
   workflow_dispatch:
 permissions:
   contents: read
