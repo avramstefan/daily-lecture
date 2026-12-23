@@ -11,14 +11,12 @@ sources = [
   { topic = "Technology", name = "MIT Technology Review", url = "https://www.technologyreview.com/feed/" },
   { topic = "Technology", name = "The Verge", url = "https://www.theverge.com/rss/index.xml" },
   { topic = "Technology", name = "Wired", url = "https://www.wired.com/feed/rss" },
-  { topic = "Technology", name = "The Register", url = "https://www.theregister.com/headlines.atom" },
 
   { topic = "AI", name = "One Useful Thing", url = "https://www.oneusefulthing.org/feed" },
   { topic = "AI", name = "Latent Space", url = "https://www.latent.space/feed" },
   { topic = "AI", name = "Simon Willison", url = "https://simonwillison.net/atom/everything/" },
   { topic = "AI", name = "Interconnects", url = "https://www.interconnects.ai/feed" },
   { topic = "AI", name = "Ahead of AI", url = "https://magazine.sebastianraschka.com/feed" },
-  { topic = "AI", name = "The Decoder", url = "https://the-decoder.com/feed/" },
 
   { topic = "Programming", name = "The Pragmatic Engineer", url = "https://newsletter.pragmaticengineer.com/feed" },
   { topic = "Programming", name = "ByteByteGo", url = "https://blog.bytebytego.com/feed" },
@@ -44,8 +42,6 @@ sources = [
 
   { topic = "Writing", name = "Jane Friedman", url = "https://janefriedman.com/feed/" },
   { topic = "Writing", name = "Writers Helping Writers", url = "https://writershelpingwriters.net/feed/" },
-  { topic = "Writing", name = "Helping Writers Become Authors", url = "https://www.helpingwritersbecomeauthors.com/feed/" },
-  { topic = "Writing", name = "Terrible Minds", url = "https://terribleminds.com/ramble/feed/" },
   { topic = "Writing", name = "SFWA", url = "https://www.sfwa.org/feed/" },
   { topic = "Writing", name = "Mythcreants", url = "https://mythcreants.com/feed/" },
   { topic = "Writing", name = "Fantasy Author's Handbook", url = "https://fantasyhandbook.wordpress.com/feed/" },
