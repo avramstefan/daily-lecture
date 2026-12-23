@@ -39,6 +39,5 @@ sources = [
   { topic = "Politics", name = "BBC News", lean = "Center", url = "https://feeds.bbci.co.uk/news/world/rss.xml" },
   { topic = "Politics", name = "The Dispatch", lean = "Lean right", url = "https://thedispatch.com/feed/" },
   { topic = "Politics", name = "National Review", lean = "Lean right", url = "https://www.nationalreview.com/feed/" },
-  { topic = "Politics", name = "Politico Europe", url = "https://www.politico.eu/feed/" },
   { topic = "Politics", name = "HotNews", url = "https://hotnews.ro/feed" },
 ]
