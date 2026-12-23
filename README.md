@@ -12,7 +12,7 @@ emailed to you as a PDF every morning. It runs on GitHub, so your PC can stay of
 
 1. Create a public GitHub repository and push this folder to it.
 2. With a Claude Pro or Max plan, run `claude setup-token` on your computer and copy the token.
-   It lasts one year. The paper then uses your plan's limits, not paid API credit.
+   It lasts one year. The paper uses your plan's usage limits, so there is nothing extra to pay.
 3. In your Google account turn on 2-Step Verification, then create an app password
    at https://myaccount.google.com/apppasswords
 4. In the repository: Settings > Secrets and variables > Actions > New repository secret

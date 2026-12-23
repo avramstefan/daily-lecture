@@ -2,7 +2,7 @@
 
 python lecture.py            make today's paper (needs Claude Code, signed in)
 python lecture.py --email    also send it as a PDF (needs the GMAIL_ settings)
-python lecture.py --no-ai    same layout, publishers' own teasers, no API key
+python lecture.py --no-ai    same layout, publishers' own teasers, without Claude
 python lecture.py --check    test every source and exit
 """
 import argparse
@@ -275,7 +275,8 @@ def run_claude(prompt, cfg):
     claude = shutil.which("claude")
     if not claude:
         sys.exit("Claude Code is not installed. See README.md.")
-    # An API key would be billed instead of the subscription. The mail secrets are not needed.
+    # Safety: a leftover API key would be billed instead of the subscription, so never pass
+    # one on. The mail secrets are not needed either.
     drop = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "GMAIL_ADDRESS", "GMAIL_APP_PASSWORD", "MAIL_TO")
     env = {k: v for k, v in os.environ.items() if k not in drop}
     # The prompt holds text from strangers: no tools, connectors or project settings.
@@ -506,7 +507,7 @@ def load_printed(today):
 def main():
     ap = argparse.ArgumentParser(description="Make a daily newspaper from news feeds.")
     ap.add_argument("--email", action="store_true", help="send the PDF by email")
-    ap.add_argument("--no-ai", action="store_true", help="use publishers' teasers, no API key")
+    ap.add_argument("--no-ai", action="store_true", help="use publishers' teasers, without Claude")
     ap.add_argument("--check", action="store_true", help="test every source and exit")
     ap.add_argument("--open", action="store_true", help="open the paper in your browser")
     args = ap.parse_args()
