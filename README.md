@@ -11,14 +11,15 @@ emailed to you as a PDF every morning. It runs on GitHub, so your PC can stay of
 ## Set up (once)
 
 1. Create a public GitHub repository and push this folder to it.
-2. Get an API key at https://console.anthropic.com and set a monthly spending limit.
+2. With a Claude Pro or Max plan, run `claude setup-token` on your computer and copy the token.
+   It lasts one year. The paper then uses your plan's limits, not paid API credit.
 3. In your Google account turn on 2-Step Verification, then create an app password
    at https://myaccount.google.com/apppasswords
 4. In the repository: Settings > Secrets and variables > Actions > New repository secret
 
    | Name | Value |
    |---|---|
-   | `ANTHROPIC_API_KEY` | the API key |
+   | `CLAUDE_CODE_OAUTH_TOKEN` | the token from `claude setup-token` |
    | `GMAIL_ADDRESS` | the Gmail address that sends the paper |
    | `GMAIL_APP_PASSWORD` | the app password |
    | `MAIL_TO` | optional, if the paper should go to another address |
@@ -61,5 +62,6 @@ are in `settings.toml`. The two idioms at the end are drawn from `data/idiom_poo
     pip install -r requirements.txt
     python lecture.py --no-ai --open
 
-Needs Python 3.11+ and Chrome or Edge. For the full paper copy `.env.example` to `.env`,
-fill it in and run `python lecture.py --open`. Tests: `pip install pytest`, then `pytest`.
+Needs Python 3.11+ and Chrome or Edge. The full paper also needs
+[Claude Code](https://code.claude.com/docs/en/setup), signed in; then run `python lecture.py --open`.
+For email, copy `.env.example` to `.env` and fill it in. Tests: `pip install pytest`, then `pytest`.

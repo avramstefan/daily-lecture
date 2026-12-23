@@ -135,3 +135,20 @@ def test_recent_headlines_are_remembered_and_shown_to_the_editor(tmp_path, monke
     monkeypatch.setattr(L, "PRINTED", f)
     assert L.load_printed(datetime(2026, 12, 23).date()) == {"2026-12-22": ["Old quake"]}
     assert "- Old quake" in L.pick_prompt([item()], CFG, ["Old quake"])
+
+
+def test_claude_runs_on_the_subscription_without_tools_or_mail_secrets(monkeypatch):
+    seen = {}
+
+    def fake(command, **kw):
+        seen.update(command=command, env=kw["env"])
+        out = {"result": "hello", "usage": {"input_tokens": 1, "output_tokens": 2}}
+        return L.subprocess.CompletedProcess(command, 0, json.dumps(out), "")
+
+    monkeypatch.setattr(L.shutil, "which", lambda name: "claude")
+    monkeypatch.setattr(L.subprocess, "run", fake)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "paid")
+    monkeypatch.setenv("GMAIL_APP_PASSWORD", "mail")
+    assert L.run_claude("prompt", {"model": "m"}) == "hello"
+    assert seen["command"][seen["command"].index("--tools") + 1] == ""
+    assert not {"ANTHROPIC_API_KEY", "GMAIL_APP_PASSWORD"} & set(seen["env"])

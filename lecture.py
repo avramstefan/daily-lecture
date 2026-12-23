@@ -1,6 +1,6 @@
 """Turn the day's news feeds into a small newspaper.
 
-python lecture.py            make today's paper (needs ANTHROPIC_API_KEY)
+python lecture.py            make today's paper (needs Claude Code, signed in)
 python lecture.py --email    also send it as a PDF (needs the GMAIL_ settings)
 python lecture.py --no-ai    same layout, publishers' own teasers, no API key
 python lecture.py --check    test every source and exit
@@ -17,6 +17,7 @@ import shutil
 import smtplib
 import subprocess
 import sys
+import tempfile
 import time
 import tomllib
 import webbrowser
@@ -266,12 +267,39 @@ def parse_reply(text, items, cfg):
     return stories
 
 
-def ask(client, prompt, parse, items, cfg):
+SYSTEM_PROMPT = "You are a newspaper editor. Reply only with the JSON asked for."
+
+
+def run_claude(prompt, cfg):
+    """Send one prompt through Claude Code, which uses your Claude subscription."""
+    claude = shutil.which("claude")
+    if not claude:
+        sys.exit("Claude Code is not installed. See README.md.")
+    # An API key would be billed instead of the subscription. The mail secrets are not needed.
+    drop = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "GMAIL_ADDRESS", "GMAIL_APP_PASSWORD", "MAIL_TO")
+    env = {k: v for k, v in os.environ.items() if k not in drop}
+    # The prompt holds text from strangers: no tools, connectors or project settings.
+    command = [claude, "-p", "--model", cfg["model"], "--tools", "", "--strict-mcp-config",
+               "--setting-sources", "", "--no-session-persistence", "--output-format", "json",
+               "--system-prompt", SYSTEM_PROMPT]
+    with tempfile.TemporaryDirectory() as empty:
+        r = subprocess.run(command, input=prompt, capture_output=True, encoding="utf-8",
+                           env=env, cwd=empty, timeout=900)
+    try:
+        out = json.loads(r.stdout)
+    except ValueError:
+        sys.exit(f"Claude Code failed: {(r.stderr or r.stdout)[-500:]}")
+    if out.get("is_error"):
+        sys.exit(f"Claude Code reported: {out.get('result')}")
+    u = out.get("usage", {})
+    read = sum(u.get(k, 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+    print(f"Tokens: {read} in, {u.get('output_tokens', 0)} out")
+    return out["result"]
+
+
+def ask(prompt, parse, items, cfg):
     for _ in range(2):
-        msg = client.messages.create(model=cfg["model"], max_tokens=20000,
-                                     messages=[{"role": "user", "content": prompt}])
-        print(f"Tokens: {msg.usage.input_tokens} in, {msg.usage.output_tokens} out")
-        text = "".join(b.text for b in msg.content if b.type == "text")
+        text = run_claude(prompt, cfg)
         try:
             return parse(text, items, cfg)
         except (ValueError, KeyError, TypeError) as e:
@@ -281,10 +309,8 @@ def ask(client, prompt, parse, items, cfg):
 
 def write_with_ai(items, cfg, printed=()):
     """Choose from short teasers, then write the chosen stories from their fuller text."""
-    import anthropic
-    client = anthropic.Anthropic()
-    chosen = ask(client, pick_prompt(items, cfg, printed), parse_picks, items, cfg)
-    return ask(client, write_prompt(chosen, cfg), parse_reply, chosen, cfg)
+    chosen = ask(pick_prompt(items, cfg, printed), parse_picks, items, cfg)
+    return ask(write_prompt(chosen, cfg), parse_reply, chosen, cfg)
 
 
 def write_without_ai(items, cfg):
@@ -345,14 +371,13 @@ def idioms_from_pool(cfg, used):
     """Two random new idioms from the pool, or [] so that the fixed list is used."""
     if not POOL.exists():
         return []
-    import anthropic
     entries = draw_idioms(json.loads(POOL.read_text(encoding="utf-8")), used)
     lines = "\n".join(json.dumps({"id": i, "phrase": e["phrase"], "definition": e["definition"],
                                   "etymology": e["etymology"]}, ensure_ascii=False)
                       for i, e in enumerate(entries))
     prompt = IDIOM_PROMPT.format(language=cfg["language"], entries=lines)
     try:  # an extra: never lose the paper over it
-        return ask(anthropic.Anthropic(), prompt, parse_idioms, entries, cfg)
+        return ask(prompt, parse_idioms, entries, cfg)
     except (Exception, SystemExit) as e:
         print(f"Idioms taken from idioms.toml instead ({e})", file=sys.stderr)
         return []
@@ -488,7 +513,9 @@ def main():
 
     load_dotenv(ROOT / ".env")
     cfg = load_config()
-    needed = [] if args.check or args.no_ai else ["ANTHROPIC_API_KEY"]
+    # On your own computer Claude Code's login is enough; GitHub needs the token.
+    needed = (["CLAUDE_CODE_OAUTH_TOKEN"]
+              if os.environ.get("GITHUB_ACTIONS") and not (args.check or args.no_ai) else [])
     needed += ["GMAIL_ADDRESS", "GMAIL_APP_PASSWORD"] if args.email else []
     if unset := [k for k in needed if not os.environ.get(k)]:
         sys.exit(f"Not set: {', '.join(unset)}. See README.md.")
