@@ -11,12 +11,10 @@ sources = [
   { topic = "Technology", name = "MIT Technology Review", url = "https://www.technologyreview.com/feed/" },
   { topic = "Technology", name = "The Verge", url = "https://www.theverge.com/rss/index.xml" },
   { topic = "Technology", name = "One Useful Thing", url = "https://www.oneusefulthing.org/feed" },
-  { topic = "Technology", name = "Import AI", url = "https://importai.substack.com/feed" },
 
   { topic = "Programming", name = "The Pragmatic Engineer", url = "https://newsletter.pragmaticengineer.com/feed" },
   { topic = "Programming", name = "ByteByteGo", url = "https://blog.bytebytego.com/feed" },
   { topic = "Programming", name = "Latent Space", url = "https://www.latent.space/feed" },
-  { topic = "Programming", name = "Software Design: Tidy First?", url = "https://tidyfirst.substack.com/feed" },
 
   { topic = "Science", name = "Quanta Magazine", url = "https://www.quantamagazine.org/feed/" },
   { topic = "Science", name = "Nature", url = "https://www.nature.com/nature.rss" },
