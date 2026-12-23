@@ -27,7 +27,7 @@ emailed to you as a PDF every morning. It runs on GitHub, so your PC can stay of
 5. Actions > Check sources > Run workflow. Fix or remove any source marked FAIL.
 6. Actions > Daily paper > Run workflow. The paper should arrive in a few minutes.
 
-It then runs daily at 06:17 Bucharest time (GitHub may start it late). Change the time in
+It then runs daily at 08:05 Bucharest time (GitHub may start it late). Change the time in
 `.github/workflows/daily.yml`.
 
 ## Add or remove a source
