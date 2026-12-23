@@ -26,15 +26,11 @@ hours = 168
 [topics.Science]
 stories = 2
 hours = 72
-[topics.Literature]
-stories = 2
-hours = 168
-focus = "Newly published or announced books, above all fantasy, science fiction and philosophical fiction. No obituaries, awards gossip, anniversaries or daily link round-ups."
 [topics.Philosophy]
-stories = 2
+stories = 3
 hours = 168
-focus = "Ideas, arguments and new philosophy books. No job notices, conference calls or department news."
+focus = "Ideas, arguments and new philosophy books. No obituaries, job notices, conference calls or department news."
 [topics.Writing]
-stories = 1
+stories = 2
 hours = 720        # craft advice keeps, and these sites post less often
 focus = "Craft advice useful to someone writing a science fiction novel: worldbuilding, structure, character, prose. No contests, sales or marketing."

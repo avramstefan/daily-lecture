@@ -51,7 +51,8 @@ are in `settings.toml`. The two idioms at the end are drawn from `data/idiom_poo
 - Some sites, Substack included, may refuse requests from GitHub's servers. They are
   listed at the bottom of the paper.
 - For personal reading: the paper is emailed to you and not published in this repository.
-  Only links of used stories are saved, in `data/seen.json`.
+  What is saved: links of used stories (`data/seen.json`), the last week's headlines so
+  events are not repeated (`data/headlines.json`) and the idioms already shown.
 
 ## Run it on your own computer
 

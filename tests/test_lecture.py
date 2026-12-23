@@ -127,3 +127,11 @@ def test_idiom_builder_filters_and_counts_translations():
     assert B.entry("red herring", text)["translations"] == 2
     assert B.entry("herring", text) is None
     assert B.entry("red herring", text.replace("# A", "# {{lb|en|vulgar}} A")) is None
+
+
+def test_recent_headlines_are_remembered_and_shown_to_the_editor(tmp_path, monkeypatch):
+    f = tmp_path / "headlines.json"
+    f.write_text(json.dumps({"2026-12-22": ["Old quake"], "2026-12-01": ["Ancient"]}))
+    monkeypatch.setattr(L, "PRINTED", f)
+    assert L.load_printed(datetime(2026, 12, 23).date()) == {"2026-12-22": ["Old quake"]}
+    assert "- Old quake" in L.pick_prompt([item()], CFG, ["Old quake"])
