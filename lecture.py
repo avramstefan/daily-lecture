@@ -368,6 +368,8 @@ def main():
     for src, (items, err) in results:
         if err:
             print(f"FAIL  {src['name']}: {err}")
+            if os.environ.get("GITHUB_ACTIONS"):  # show it on the run's summary page
+                print(f"::warning title=Source failed::{src['name']}: {err}")
         elif args.check:
             print(f"OK    {src['name']}: {len(items)} items")
     if args.check:
