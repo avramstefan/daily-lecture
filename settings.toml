@@ -7,6 +7,7 @@ max_per_source = 50     # headlines considered from each source
 hours = 36              # how far back to look
 description_words = "90-120"
 why_words = "50-70"
+worn = true             # stains, tears and creases on the PDF; false for a clean sheet
 
 # Topics in printing order. "focus" tells the editor what you want from a topic.
 [topics.Politics]

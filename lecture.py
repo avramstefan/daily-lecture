@@ -33,6 +33,8 @@ import feedparser
 import requests
 from dotenv import load_dotenv
 
+from wear import wear_html
+
 ROOT = Path(__file__).parent
 OUT = ROOT / "output"
 SEEN = ROOT / "data" / "seen.json"
@@ -456,6 +458,18 @@ def to_pdf(page):
     return pdf if pdf.exists() else None
 
 
+def page_count(pdf):
+    return len(re.findall(rb"/Type\s*/Page\b", pdf.read_bytes()))
+
+
+def age_paper(page, pdf, seed):
+    """Print a second time with wear drawn on each page. Needs the page count first."""
+    clean_page = page.read_text(encoding="utf-8")
+    worn = clean_page.replace("</body>", wear_html(page_count(pdf), seed) + "</body>")
+    page.write_text(worn, encoding="utf-8")
+    return to_pdf(page)
+
+
 def build_email(stories, cfg, now, pdf, user, to):
     e = html.escape
     msg = EmailMessage()
@@ -553,6 +567,8 @@ def main():
     page = OUT / f"daily-lecture-{now:%Y-%m-%d}.html"
     page.write_text(to_html(stories, cfg, now, missing, idioms), encoding="utf-8")
     pdf = to_pdf(page)
+    if pdf and cfg.get("worn"):
+        pdf = age_paper(page, pdf, f"{now:%Y-%m-%d}")
     print(f"Saved {(pdf or page).name}")
     if args.email:
         if not pdf:
