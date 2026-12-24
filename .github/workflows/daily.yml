@@ -1,7 +1,13 @@
 name: Daily paper
 on:
   schedule:
-    - cron: "05 8 * * *"          # every day at 08:05
+    # GitHub may start a scheduled job late or skip it, so there are three tries.
+    # The first one that sends the paper makes the later ones stop.
+    - cron: "37 6 * * *"          # every day at 06:37
+      timezone: "Europe/Bucharest"
+    - cron: "7 7 * * *"           # backup at 07:07
+      timezone: "Europe/Bucharest"
+    - cron: "37 7 * * *"          # backup at 07:37
       timezone: "Europe/Bucharest"
   workflow_dispatch:              # adds a "Run workflow" button
 permissions:
@@ -13,13 +19,30 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main                 # the newest commit, so an earlier try is seen
+      - name: Was today's paper already sent?
+        id: today
+        run: |
+          day=$(TZ=Europe/Bucharest date +%F)
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$(cat data/last_sent.txt 2>/dev/null)" = "$day" ]; then
+            echo "The paper for $day was already sent. Stopping."
+            echo "send=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "send=yes" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v6
+        if: steps.today.outputs.send == 'yes'
         with:
           python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt
+        if: steps.today.outputs.send == 'yes'
       - run: npm install -g @anthropic-ai/claude-code@2.1.357
+        if: steps.today.outputs.send == 'yes'
       - name: Make and send the paper
+        if: steps.today.outputs.send == 'yes'
         run: python lecture.py --email
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -28,7 +51,9 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
       - name: Remember which stories were used
+        if: steps.today.outputs.send == 'yes'
         run: |
+          echo "${{ steps.today.outputs.day }}" > data/last_sent.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data
